@@ -1,0 +1,33 @@
+{
+  "name": "yiys-photo-toolbox",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios",
+    "ios:init": "npm run build && npx cap add ios && npx capacitor-assets generate --ios"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.26.0",
+    "lucide-react": "^0.475.0",
+    "@capacitor/core": "latest",
+    "@capacitor/ios": "latest",
+    "@capacitor/share": "latest",
+    "@capacitor/filesystem": "latest"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.0.5",
+    "vite": "^8.2.0",
+    "tailwindcss": "^3.4.17",
+    "postcss": "^8.5.3",
+    "autoprefixer": "^10.4.20",
+    "tailwindcss-animate": "^1.0.7",
+    "@capacitor/cli": "latest",
+    "@capacitor/assets": "latest"
+  }
+}

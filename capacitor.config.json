@@ -1,0 +1,10 @@
+{
+  "appId": "tw.yiys.phototoolbox",
+  "appName": "照片工具箱",
+  "webDir": "dist",
+  "backgroundColor": "#F7F3EA",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F7F3EA"
+  }
+}

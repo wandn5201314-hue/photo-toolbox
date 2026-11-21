@@ -1,0 +1,6 @@
+import React from 'react';
+import { RotateCcw } from 'lucide-react';
+import { formatBytes } from './imageService';
+export default function HistoryPanel({ history, onReuse }) {
+  return <section><h2 className="mb-3 text-lg font-semibold">處理紀錄</h2>{history.length===0?<p className="rounded-2xl bg-white dark:bg-zinc-900 p-5 text-sm text-zinc-500">還沒有處理紀錄。完成第一張照片後，就會顯示在這裡。</p>:<div className="space-y-2">{history.map(h=><div key={h.id} className="rounded-2xl bg-white dark:bg-zinc-900 p-4 shadow-sm"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">{new Date(h.date).toLocaleString('zh-TW')}</p><p className="mt-1 text-xs text-zinc-500">{h.count} 張 · {formatBytes(h.before)} → {formatBytes(h.after)} · 節省 {formatBytes(Math.max(0,h.before-h.after))}</p></div><button type="button" onClick={()=>onReuse(h.settings)} title="再次使用此設定" aria-label="再次使用此設定" className="rounded-full bg-emerald-50 p-2 text-emerald-800"><RotateCcw size={17}/></button></div></div>)}</div>}<p className="mt-3 text-xs text-zinc-500">紀錄只儲存在這台裝置，不包含照片。</p></section>;
+}
