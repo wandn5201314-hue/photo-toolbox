@@ -9,7 +9,7 @@ export default function SettingsPanel({ defaults, onDefaults, theme, onTheme }) 
   const links = [
     [ShieldCheck, '隱私權政策', () => navigate('/privacy')],
     [FileText, '使用條款', () => navigate('/terms')],
-    [Mail, '聯絡我們', () => { window.location.href = `mailto:${APP.supportEmail}?subject=${encodeURIComponent(`${APP.name} 意見回饋`)}`; }],
+    [Mail, APP.supportEmail ? '聯絡我們' : '客服信箱待確認', APP.supportEmail && (() => { window.location.href = `mailto:${APP.supportEmail}?subject=${encodeURIComponent(`${APP.name} 意見回饋`)}`; })],
   ];
   return (
     <div className="space-y-5">
@@ -29,12 +29,12 @@ export default function SettingsPanel({ defaults, onDefaults, theme, onTheme }) 
       </section>
       <section className="rounded-[24px] bg-white p-5 dark:bg-zinc-900">
         <h2 className="font-semibold">隱私與 Metadata</h2>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500">照片只在這台裝置上處理，不會上傳。一般壓縮與尺寸調整會移除所有 Metadata（包括位置與拍攝資訊）；真正無損模式則原封不動保留。</p>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-500">照片只在這台裝置上處理，不會上傳。重新編碼時不會複製原圖的 EXIF（含 GPS）。若結果顯示保留原檔，包含真正無損、原檔已達目標或重編碼未縮小等情形，原有位置與拍攝資訊也會保留。</p>
       </section>
       <section className="overflow-hidden rounded-[24px] bg-white dark:bg-zinc-900">
         {links.map(([Icon, label, fn]) => (
-          <button type="button" key={label} onClick={fn} className="flex w-full items-center gap-3 border-b border-zinc-100 px-5 py-4 text-left last:border-0 dark:border-zinc-800">
-            <Icon size={18} className="text-zinc-500" /><span className="flex-1 text-sm">{label}</span><ChevronRight size={16} className="text-zinc-300" />
+          <button type="button" key={label} disabled={!fn} onClick={fn || undefined} className="flex w-full items-center gap-3 border-b border-zinc-100 px-5 py-4 text-left last:border-0 dark:border-zinc-800">
+            <Icon size={18} className="text-zinc-500" /><span className="flex-1 text-sm">{label}</span>{fn && <ChevronRight size={16} className="text-zinc-300" />}
           </button>
         ))}
       </section>
