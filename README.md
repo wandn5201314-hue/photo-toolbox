@@ -35,10 +35,10 @@ Codemagic 個人帳號每月有 500 分鐘免費的雲端 Mac，打包一次約 
    - iOS certificates → Generate certificate，類型選 Apple Distribution，取個參考名稱。
 4. 回到 developer.apple.com → Profiles → +，選 App Store Connect（Distribution），App ID 選 `tw.yiys.phototoolbox`，憑證選 Codemagic 剛產生的那張，名稱填 `photo-toolbox AppStore`，產生。
 5. 回到 Codemagic → Code signing identities → iOS provisioning profiles → Fetch profiles，勾選剛才的描述檔，取參考名稱後儲存。
-6. 金鑰名稱請填 `yiys`（設定檔已預先寫好這個名稱）。
+6. 此工作流程僅引用已備妥的簽署身分，不需要發佈整合。
 
 ### 6. 開始打包
-Codemagic 專案頁 → Start new build → 選 `ios-release` 工作流程。成功後會自動上傳到 App Store Connect 的 TestFlight，你可以先用自己的 iPhone 安裝 TestFlight 試用，確認沒問題再到 App Store Connect 填上架資料、送審。
+工作流程 `ios-release` 使用已配置的簽署憑證，輸出 IPA 供核對。此流程沒有 Apple 發佈步驟。TestFlight 組建及測試人員需另行確認。
 
 失敗的話，把 Codemagic 的錯誤畫面截圖給我看。
 
