@@ -98,7 +98,7 @@ export default function GridSlicer({ open, onClose }) {
   async function saveAll() {
     const files = tiles.map((t) => new File([t.blob], t.name, { type: t.blob.type }));
     if (navigator.canShare?.({ files })) {
-      try { await navigator.share({ files }); return; } catch { /* 取消分享時改用 ZIP */ }
+      try { await navigator.share({ files }); return; } catch (error) { if (error.name === 'AbortError') return; }
     }
     downloadBlob(await zipBlobs(tiles.map((t) => ({ name: t.name, blob: t.blob }))), `${source.name}_${layout.id}.zip`);
   }
