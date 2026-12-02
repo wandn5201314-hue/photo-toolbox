@@ -44,6 +44,23 @@ for path, pattern in (
     if not re.search(pattern, content):
         raise SystemExit(f"無法辨識最低 iOS 設定：{path}")
     path.write_text(re.sub(pattern, lambda m: m[1] + "15.0" if int(m[2].split(".")[0]) < 15 else m[0], content))
+# Podspecs can still select iOS 14 even when the application's minimum is 15.
+podfile = app.parent / "Podfile"
+pod_text = podfile.read_text()
+hook = "  assertDeploymentTarget(installer)"
+minimum = """  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+      if current && Gem::Version.new(current) < Gem::Version.new('15.0')
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      end
+    end
+  end"""
+if minimum not in pod_text:
+    if pod_text.count(hook) != 1:
+        raise SystemExit("無法辨識 CocoaPods post_install hook")
+    podfile.write_text(pod_text.replace(hook, hook + "\n" + minimum))
+
 project = app.parent / "App.xcodeproj/project.pbxproj"
 version = json.loads(Path("package.json").read_text())["version"]
 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
