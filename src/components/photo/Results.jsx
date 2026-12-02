@@ -20,14 +20,12 @@ export default function Results({ results, failures, onRetry, onShred, shredded,
   async function shareAll() {
     const files = success.map((r, i) => new File([r.output.blob], nameFor(r, i), { type: r.output.mime }));
     if (navigator.canShare?.({ files }) && files.length <= 50) {
-      try { await navigator.share({ files, title: '照片工具箱' }); return; } catch (_) { /* user cancelled */ }
+      try { await navigator.share({ files, title: '照片工具箱' }); return; } catch (error) { if (error.name === 'AbortError') return; }
     }
     await downloadZip();
   }
   async function share(result, index) {
-    const file = new File([result.output.blob],nameFor(result,index),{type:result.output.mime});
-    if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
-    else downloadBlob(result.output.blob,file.name);
+    await downloadBlob(result.output.blob, nameFor(result, index));
   }
   return <section className="space-y-4"><div className="rounded-[24px] bg-emerald-900 p-5 text-white"><p className="text-sm text-emerald-100">處理完成 · {success.length} 張{failures.length ? ` · ${failures.length} 張失敗` : ''}</p><div className="mt-3 flex items-end gap-3"><strong className="text-4xl tracking-tight">{formatBytes(Math.max(0,originalSize-newSize))}</strong><span className="pb-1 text-sm text-emerald-100">節省 {originalSize ? Math.max(0,(1-newSize/originalSize)*100).toFixed(1) : 0}%</span></div><p className="mt-2 text-sm text-emerald-100">{formatBytes(originalSize)} → {formatBytes(newSize)}</p><button type="button" onClick={shareAll} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3.5 text-sm font-semibold text-emerald-900 active:scale-[.98]"><Share2 size={16}/> 一鍵儲存全部（{success.length} 張）</button><button type="button" onClick={downloadZip} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-100 py-3 text-sm font-semibold text-emerald-900 active:scale-[.98]"><Package size={16}/> 下載為 ZIP</button></div>
     <BatchRename pattern={pattern} onChange={setPattern} previewNames={success.slice(0,3).map((r,i)=>nameFor(r,i))}/>
