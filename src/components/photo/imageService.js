@@ -121,20 +121,49 @@ function crc32(bytes) {
   for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ crc32.table[(crc ^ bytes[i]) & 0xff];
   return (crc ^ 0xffffffff) >>> 0;
 }
+// Preserve the first spelling of each filename and reserve existing suffixes.
+function uniqueZipNames(files) {
+  const key = name => name.normalize('NFC').toLowerCase();
+  const reserved = new Set(files.map(({ name }) => key(name)));
+  const used = new Set();
+  const nextSuffix = new Map();
+  return files.map(({ name }) => {
+    const original = key(name);
+    if (!used.has(original)) {
+      used.add(original);
+      return name;
+    }
+    const dot = name.lastIndexOf('.');
+    const stem = dot > 0 ? name.slice(0, dot) : name;
+    const ext = dot > 0 ? name.slice(dot) : '';
+    let suffix = nextSuffix.get(original) || 2;
+    let candidate;
+    do {
+      candidate = `${stem}-${suffix++}${ext}`;
+    } while (reserved.has(key(candidate)) || used.has(key(candidate)));
+    nextSuffix.set(original, suffix);
+    used.add(key(candidate));
+    return candidate;
+  });
+}
+
 export async function zipBlobs(files) {
+  const names = uniqueZipNames(files);
+  const utf8 = 0x0800; // ZIP general-purpose bit 11: UTF-8 entry names.
   const chunks = [];
   const central = [];
   let offset = 0;
   const enc = new TextEncoder();
-  for (const { name, blob } of files) {
+  for (const [index, { blob }] of files.entries()) {
     const data = new Uint8Array(await blob.arrayBuffer());
-    const nameBytes = enc.encode(name);
+    const nameBytes = enc.encode(names[index]);
     const crc = crc32(data);
     const size = data.length;
     const local = new Uint8Array(30 + nameBytes.length);
     const dv = new DataView(local.buffer);
     dv.setUint32(0, 0x04034b50, true);
     dv.setUint16(4, 20, true);
+    dv.setUint16(6, utf8, true);
     dv.setUint16(8, 0, true);
     dv.setUint32(14, crc, true);
     dv.setUint32(18, size, true);
@@ -147,6 +176,7 @@ export async function zipBlobs(files) {
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
+    cv.setUint16(8, utf8, true);
     cv.setUint32(16, crc, true);
     cv.setUint32(20, size, true);
     cv.setUint32(24, size, true);
