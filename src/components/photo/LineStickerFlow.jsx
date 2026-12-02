@@ -5,9 +5,7 @@ import Results from './Results';
 
 const STICKER_TYPES = [
   { id: 'line-static', name: '靜態貼圖', size: '370×320', settings: { mode:'resize', targetKB:1024, maxWidth:370, maxHeight:320, quality:'auto', format:'image/png' } },
-  { id: 'line-anim', name: '動態貼圖', size: '320×270', settings: { mode:'resize', targetKB:300, maxWidth:320, maxHeight:270, quality:'auto', format:'image/png' } },
   { id: 'line-big', name: '大貼圖', size: '396×660', settings: { mode:'resize', targetKB:1024, maxWidth:396, maxHeight:660, quality:'auto', format:'image/png' } },
-  { id: 'line-full', name: '全螢幕貼圖', size: '480×480', settings: { mode:'resize', targetKB:1024, maxWidth:480, maxHeight:480, quality:'auto', format:'image/png' } },
   { id: 'line-cover', name: '貼圖主圖', size: '240×240', settings: { mode:'resize', targetKB:1024, maxWidth:240, maxHeight:240, quality:'auto', format:'image/png' } },
   { id: 'line-tab', name: 'Tab 圖示', size: '96×74', settings: { mode:'resize', targetKB:512, maxWidth:96, maxHeight:74, quality:'auto', format:'image/png' } },
 ];
@@ -64,7 +62,7 @@ export default function LineStickerFlow({ open, onClose }) {
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-800 text-white"><Sticker size={19} /></div>
-            <span className="text-lg font-bold tracking-tight">LINE 貼圖一鍵輸出</span>
+            <span className="text-lg font-bold tracking-tight">LINE 貼圖素材</span>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><X size={20} /></button>
         </header>
@@ -73,25 +71,25 @@ export default function LineStickerFlow({ open, onClose }) {
           <div className="mt-6 space-y-5">
             <div>
               <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">第一步 · 選擇貼圖類型</p>
-              <p className="mt-1 text-sm text-zinc-500">選好後會直接打開相簿，選完照片自動轉成符合 LINE 規格的 PNG。</p>
+              <p className="mt-1 text-sm text-zinc-500">選擇素材類型後，從相簿挑選照片，依尺寸上限等比例縮放。</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {STICKER_TYPES.map(t => (
                 <button type="button" key={t.id} onClick={() => chooseType(t)} className="min-h-[104px] rounded-[22px] bg-white p-4 text-left shadow-sm transition-transform active:scale-[.98] dark:bg-zinc-900">
-                  <div className="mb-2 flex items-center justify-between"><Sticker size={18} className="text-emerald-800 dark:text-emerald-300" /><span className="text-xs font-medium text-zinc-400">{t.size}</span></div>
+                  <div className="mb-2 flex items-center justify-between"><Sticker size={18} className="text-emerald-800 dark:text-emerald-300" /><span className="text-xs font-medium text-zinc-400">上限 {t.size}</span></div>
                   <p className="text-sm font-semibold">{t.name}</p>
-                  <p className="mt-1 text-xs text-zinc-500">PNG · {t.size}</p>
+                  <p className="mt-1 text-xs text-zinc-500">靜態 PNG</p>
                 </button>
               ))}
             </div>
-            <p className="text-xs leading-relaxed text-zinc-500">輸出為 PNG 並自動縮放至指定尺寸、移除 Metadata，可直接上傳 LINE Creators Market。原圖不會被覆蓋或刪除。</p>
+            <p className="text-xs leading-relaxed text-zinc-500">輸出為靜態 PNG。送件前請檢查實際像素尺寸、透明背景與檔案大小。</p>
           </div>
         )}
 
         {stage === 'processing' && (
           <div className="mt-8 space-y-5">
             <div className="rounded-[24px] bg-white p-5 dark:bg-zinc-900">
-              <p className="text-sm font-semibold">正在轉成 {type?.name}（{type?.size} · PNG）</p>
+              <p className="text-sm font-semibold">正在轉成 {type?.name}（上限 {type?.size} · PNG）</p>
               <div className="mt-4 flex justify-between text-sm"><span>處理 {progress.done} / {progress.total}</span><span>{Math.round(progress.total ? progress.done / progress.total * 100 : 0)}%</span></div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"><div className="h-full bg-emerald-700 transition-all" style={{ width: `${progress.total ? progress.done / progress.total * 100 : 0}%` }} /></div>
               <p className="mt-2 truncate text-xs text-zinc-500">{progress.name}</p>
