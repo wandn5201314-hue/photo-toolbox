@@ -71,7 +71,7 @@ export async function processPhoto(file, settings, formats) {
         if (best && (!winner || best.quality > winner.quality || (best.quality === winner.quality && best.blob.size < winner.blob.size))) winner = best;
       }
       if (winner) {
-        if (!target && !settings.maxWidth && !settings.maxHeight && winner.blob.size >= file.size) return { blob:file, width, height, mime:file.type, original:true, note:'重新編碼沒有縮小檔案，因此保留原檔。' };
+        if (settings.format === 'auto' && !target && !settings.maxWidth && !settings.maxHeight && winner.blob.size >= file.size) return { blob:file, width, height, mime:file.type, original:true, note:'重新編碼沒有縮小檔案，因此保留原檔。' };
         return { ...winner, original:false, note: w !== width || h !== height ? '已調整尺寸；重新編碼會移除原有 Metadata（包含 GPS）。' : '重新編碼會移除原有 Metadata（包含 GPS）。' };
       }
     }
