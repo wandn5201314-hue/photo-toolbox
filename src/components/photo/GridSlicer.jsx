@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Grid3x3, ImagePlus, Package, Share2, RotateCcw, Loader2 } from 'lucide-react';
-import { downloadBlob, zipBlobs } from './imageService';
+import { downloadBlob, zipBlobs, assertEncodedBlob, extensionForMime } from './imageService';
 
 // 九宮格／輪播切圖：全部在裝置上用 canvas 處理，照片不會上傳。
 const LAYOUTS = [
@@ -82,9 +82,9 @@ export default function GridSlicer({ open, onClose }) {
           if (format === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
           ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(source.img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-          const blob = await toBlob(canvas, format, 0.92);
+          const blob = assertEncodedBlob(await toBlob(canvas, format, 0.92), format);
           const url = URL.createObjectURL(blob); tileUrls.current.push(url);
-          const ext = format === 'image/png' ? 'png' : 'jpg';
+          const ext = extensionForMime(blob.type);
           out.push({ n, blob, url, name: `${source.name}_${String(n).padStart(2, '0')}.${ext}` });
           n++;
         }
