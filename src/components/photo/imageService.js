@@ -71,7 +71,7 @@ export async function processPhoto(file, settings, formats) {
         if (best && (!winner || best.quality > winner.quality || (best.quality === winner.quality && best.blob.size < winner.blob.size))) winner = best;
       }
       if (winner) {
-        if (!target && !settings.maxWidth && !settings.maxHeight && winner.blob.size >= file.size) return { blob:file, width, height, mime:file.type, original:true, note:'重新編碼沒有縮小檔案，因此保留原檔。' };
+        if (settings.format === 'auto' && !target && !settings.maxWidth && !settings.maxHeight && winner.blob.size >= file.size) return { blob:file, width, height, mime:file.type, original:true, note:'重新編碼沒有縮小檔案，因此保留原檔。' };
         return { ...winner, original:false, note: w !== width || h !== height ? '已調整尺寸；重新編碼會移除原有 Metadata（包含 GPS）。' : '重新編碼會移除原有 Metadata（包含 GPS）。' };
       }
     }
@@ -85,6 +85,14 @@ export function outputName(file, mime, original) {
   return file.name.replace(/\.[^.]+$/, '') + '-yiys.' + extension;
 }
 const extOf = mime => ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','image/heic':'heic'})[mime] || 'jpg';
+export const extensionForMime = extOf;
+// 編碼結果必須與明選格式一致：平台靜默回退編碼或回傳 null 時直接報錯，
+// 避免存出名實不符的檔案（與 processPhoto 的驗證規則相同）。
+export function assertEncodedBlob(blob, mime) {
+  if (!blob) throw new Error('圖片編碼失敗，請再試一次。');
+  if (blob.type !== mime) throw new Error('這台裝置無法輸出所選格式，請改選 JPG 或 PNG。');
+  return blob;
+}
 function patternDate(fmt) {
   const d = new Date();
   const p = n => String(n).padStart(2,'0');
