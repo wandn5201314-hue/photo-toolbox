@@ -29,7 +29,7 @@ export default function Presets({ presets, onSave, onApply, onDelete }) {
     <section className="rounded-[24px] bg-white dark:bg-zinc-900 p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-base font-semibold"><Bookmark size={18} className="text-emerald-800 dark:text-emerald-300" /> 常用設定</h2>
-        <button type="button" onClick={() => setNaming(n => !n)} className="flex items-center gap-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-medium"><Plus size={14} /> 儲存目前</button>
+        <button type="button" onClick={() => setNaming(n => !n)} className="flex items-center gap-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1.5 text-xs font-medium"><Plus size={14} /> 儲存設定</button>
       </div>
       {naming && (
         <div className="mt-3 flex gap-2">
@@ -38,7 +38,7 @@ export default function Presets({ presets, onSave, onApply, onDelete }) {
         </div>
       )}
       {presets.length === 0 ? (
-        <p className="mt-3 text-xs leading-relaxed text-zinc-500">還沒有儲存的設定。調整好處理方式後，點「儲存目前」即可建立常用設定，下次直接套用。</p>
+        <p className="mt-3 text-xs leading-relaxed text-zinc-500">還沒有儲存的設定。調整好處理方式後，點「儲存設定」即可建立常用設定，下次直接套用。</p>
       ) : (
         <div className="mt-3 space-y-2">
           {presets.map(p => (
